@@ -34,42 +34,13 @@ func main() {
 		}
 	}
 
-	a, b, c := topThree(inventory)
-	fmt.Printf("TOP: a: %d, b: %d, c: %d, mul: %d\n", a, b, c, a*b*c)
-
-	a, b, c = lowerThree(inventory)
-	fmt.Printf("LOW: a: %d, b: %d, c: %d, mul: %d\n", a, b, c, a*b*c)
+	t, l := topThree(inventory)
+	fmt.Println()
+	fmt.Printf("TOP mul: %d\n", t)
+	fmt.Printf("LOW mul: %d\n", l)
 }
 
-func lowerThree(inventory map[int]int) (int, int, int) {
-
-	type invTuple struct {
-		id int
-		count int
-	}
-
-	i := make([]invTuple, 0, len(inventory))
-	for k, v := range inventory {
-		i = append(i, invTuple{id: k, count: v})
-	}
-
-	slices.SortFunc(i, func(i, j invTuple) int {
-		// Inverse the comparison because we want them sorted from higher to lower.
-		cDiff := i.count - j.count
-
-		if cDiff != 0 {
-			return cDiff
-		}
-
-		// Tie breaker
-		idDiff := i.id - j.id 
-		return idDiff
-	})
-
-	return i[0].id, i[1].id, i[2].id
-}
-
-func topThree(inventory map[int]int) (int, int, int) {
+func topThree(inventory map[int]int) (int, int) {
 
 	type invTuple struct {
 		id int
@@ -94,5 +65,23 @@ func topThree(inventory map[int]int) (int, int, int) {
 		return idDiff
 	})
 
-	return i[0].id, i[1].id, i[2].id
+	t := 1
+	fmt.Println("TOP:")
+	for _, inv := range i[:3] {
+		fmt.Println(inv.id)
+
+		t = t * inv.id
+	}
+
+	fmt.Println()
+
+	l := 1
+	fmt.Println("LOW:")
+	for  _, inv := range i[len(i)-3:] {
+		fmt.Println(inv.id)
+
+		l = l * inv.id
+	}
+
+	return t, l
 }
