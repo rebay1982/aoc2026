@@ -1,6 +1,5 @@
 package main
 
-//import "fmt"
 import (
 	"bufio"
 	"fmt"
@@ -16,13 +15,23 @@ func main() {
 		os.Exit(1)
 	}
 
-	tree := buildDistTree()
 
 	var program string
 	scanner := bufio.NewScanner(f)
 	for scanner.Scan() {
 		program = scanner.Text()
 	}
+
+	totalDist := computeProgramDistance(program)
+	fmt.Printf("Total original distance: %d\n", totalDist)
+
+	program = rearrangeProgram(program)
+	totalDist = computeProgramDistance(program)
+	fmt.Printf("Total new distance: %d\n", totalDist)
+}
+
+func computeProgramDistance(program string) int {
+	tree := buildDistTree()
 
 	totalDist := 0
 	currPos := 'r'
@@ -31,7 +40,7 @@ func main() {
 		currPos = r
 	}
 
-	fmt.Printf("Total distance: %d\n", totalDist)
+	return totalDist
 }
 
 func buildDistTree() map[rune]map[rune]int {
@@ -45,11 +54,7 @@ func buildDistTree() map[rune]map[rune]int {
 		for j := range len(startPositions) {
 			dist := j - i
 
-			if dist == 0 {
-				dist = max
-			}
-
-			if dist < 0 {
+			if dist <= 0 {
 				dist = max + dist
 			}
 
@@ -58,4 +63,47 @@ func buildDistTree() map[rune]map[rune]int {
 	}
 
 	return tree
+}
+
+func rearrangeProgram(program string) string {
+	type posInfo struct {
+		pos rune
+		index int
+		dist int
+	}
+
+	nProg := []rune(program)
+	lenProg := len(program)
+	tree := buildDistTree()
+
+	currPos := 'r'
+	localMax := posInfo{
+		pos:  'r',
+	}
+
+	for i := 0; i < (lenProg-2); i++ {
+
+		localMax.dist = 0
+		localMax.index = i
+
+		for j := (i+1); j < (lenProg); j++ {
+
+			dist := tree[currPos][nProg[j]] 
+			if dist > localMax.dist {
+				localMax.pos = nProg[j]
+				localMax.index = j
+				localMax.dist = dist
+
+				// Max yield, quit early.
+				if dist == 6 {
+					break
+				}
+			}
+		}
+
+		nProg[localMax.index] = nProg[i]
+		nProg[i] = localMax.pos
+	}
+
+	return string(nProg)
 }
